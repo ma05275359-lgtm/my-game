@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة التوزيع الإلكتروني - الصف الأول الإعدادي</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط القاهرة العربي الأنيق -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a, #020617);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* حركة دوران الإلكترونات في المدارات */
+        @keyframes orbit-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes orbit-spin-reverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(148, 163, 184, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .orbit-ring.active-shell {
+            border-color: rgba(56, 189, 248, 0.7);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2) inset;
+        }
+
+        .electron-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
+            border-radius: 50%;
+            box-shadow: 0 0 10px #38bdf8, 0 0 20px #0284c7;
+            transition: all 0.3s ease;
+        }
+
+        .shell-K { width: 110px; height: 110px; animation: orbit-spin 14s linear infinite; }
+        .shell-L { width: 185px; height: 185px; animation: orbit-spin-reverse 20s linear infinite; }
+        .shell-M { width: 260px; height: 260px; animation: orbit-spin 26s linear infinite; }
+        .shell-N { width: 335px; height: 335px; animation: orbit-spin-reverse 32s linear infinite; }
+
+        @media (max-width: 640px) {
+            .shell-K { width: 90px; height: 90px; }
+            .shell-L { width: 145px; height: 145px; }
+            .shell-M { width: 200px; height: 200px; }
+            .shell-N { width: 255px; height: 255px; }
+            .electron-dot { width: 11px; height: 11px; }
+        }
+
+        .nucleus {
+            width: 56px;
+            height: 56px;
+            background: radial-gradient(circle at 30% 30%, #fb7185, #e11d48, #9f1239);
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(225, 29, 72, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        @media (max-width: 640px) {
+            .nucleus { width: 46px; height: 46px; }
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+
+        /* تأثير الاهتزاز عند الخطأ */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* تأثير النبض عند النجاح */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .pop { animation: pop 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- الشريط العلوي (العنوان والنقاط) -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-4 glass-card p-3 sm:p-4 rounded-2xl shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg">
+                <i data-lucide="atom" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-sky-300 to-indigo-200">
+                    مغامرة التوزيع الإلكتروني
+                </h1>
+                <p class="text-xs text-slate-400">العلوم - الصف الأول الإعدادي</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4 text-sm font-bold">
+            <div class="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+                <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+                <span>النقاط: <span id="scoreDisplay" class="text-amber-300">0</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+                <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                <span>السؤال: <span id="levelDisplay" class="text-emerald-300">1</span>/<span id="totalLevels">10</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- منطقة اللعب الرئيسية -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col lg:flex-row items-center justify-center gap-5 my-2">
+
+        <!-- اللوحة اليمنى: نموذج الذرة التفاعلي -->
+        <section class="w-full lg:w-1/2 glass-card rounded-3xl p-4 flex flex-col items-center justify-center relative shadow-2xl min-h-[300px] sm:min-h-[380px]">
+            <div class="absolute top-3 right-4 text-xs text-sky-300 bg-sky-950/60 px-3 py-1 rounded-full border border-sky-500/30">
+                العدد الذري = <span id="atomicNumberBadge" class="font-bold text-white text-sm">11</span>
+            </div>
+            <div class="absolute top-3 left-4 text-xs text-rose-300 bg-rose-950/60 px-3 py-1 rounded-full border border-rose-500/30">
+                المتبقي للتوزيع: <span id="remainingBadge" class="font-bold text-white text-sm">11</span>
+            </div>
+
+            <!-- حاوية المدارات -->
+            <div id="atomContainer" class="relative w-[270px] h-[270px] sm:w-[350px] sm:h-[350px] flex items-center justify-center mt-4">
+                <!-- المدار N -->
+                <div id="ring-N" class="orbit-ring shell-N"></div>
+                <!-- المدار M -->
+                <div id="ring-M" class="orbit-ring shell-M"></div>
+                <!-- المدار L -->
+                <div id="ring-L" class="orbit-ring shell-L"></div>
+                <!-- المدار K -->
+                <div id="ring-K" class="orbit-ring shell-K"></div>
+
+                <!-- النواة -->
+                <div class="nucleus">
+                    <span id="nucleusSymbol" class="font-black text-lg sm:text-xl leading-none text-white">Na</span>
+                    <span id="nucleusProtons" class="text-[10px] sm:text-xs font-bold text-rose-100 mt-0.5">+11</span>
+                </div>
+            </div>
+
+            <!-- شريط حالة التوزيع النصي -->
+            <div class="mt-2 bg-slate-900/70 px-4 py-1.5 rounded-xl border border-slate-700/80 text-xs sm:text-sm text-slate-300 flex items-center gap-2">
+                <span>التوزيع الحالي:</span>
+                <span id="currentConfigText" dir="ltr" class="font-mono font-bold text-sky-400 tracking-wider">0, 0, 0, 0</span>
+            </div>
+        </section>
+
+        <!-- اللوحة اليسرى: أدوات التحكم والمعلومات -->
+        <section class="w-full lg:w-1/2 flex flex-col gap-4">
+            <!-- بطاقة العنصر -->
+            <div class="glass-card rounded-2xl p-4 shadow-xl text-center">
+                <p class="text-xs text-slate-400 mb-1">قم بتوزيع إلكترونات العنصر التالي:</p>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    <span id="elementName">الصوديوم</span>
+                    <span class="text-sky-400 font-mono text-xl sm:text-2xl mr-2">(<span id="elementSymbol">Na</span><sub id="elementNumber">11</sub>)</span>
+                </h2>
+                <p id="hintText" class="text-xs text-amber-300/90 mt-2 bg-amber-950/40 border border-amber-500/20 rounded-xl p-2">
+                    تذكر القاعدة: املأ المستوى الأقرب للنواة أولاً (K ثم L ثم M ثم N).
+                </p>
+            </div>
+
+            <!-- أزرار التحكم في مستويات الطاقة -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+                <!-- K -->
+                <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-between border border-sky-500/30">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <span class="font-black text-sky-400 text-lg">K</span>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">يتسع لـ 2</span>
+                    </div>
+                    <div class="flex items-center justify-between w-full gap-2">
+                        <button onclick="updateElectron('K', -1)" class="btn-bounce w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-bold text-lg flex items-center justify-center transition">-</button>
+                        <span id="count-K" class="font-black text-xl text-white">0</span>
+                        <button onclick="updateElectron('K', 1)" class="btn-bounce w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+
+                <!-- L -->
+                <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-between border border-indigo-500/30">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <span class="font-black text-indigo-400 text-lg">L</span>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">يتسع لـ 8</span>
+                    </div>
+                    <div class="flex items-center justify-between w-full gap-2">
+                        <button onclick="updateElectron('L', -1)" class="btn-bounce w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-bold text-lg flex items-center justify-center transition">-</button>
+                        <span id="count-L" class="font-black text-xl text-white">0</span>
+                        <button onclick="updateElectron('L', 1)" class="btn-bounce w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+
+                <!-- M -->
+                <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-between border border-purple-500/30">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <span class="font-black text-purple-400 text-lg">M</span>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">يتسع لـ 8*</span>
+                    </div>
+                    <div class="flex items-center justify-between w-full gap-2">
+                        <button onclick="updateElectron('M', -1)" class="btn-bounce w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-bold text-lg flex items-center justify-center transition">-</button>
+                        <span id="count-M" class="font-black text-xl text-white">0</span>
+                        <button onclick="updateElectron('M', 1)" class="btn-bounce w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+
+                <!-- N -->
+                <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-between border border-pink-500/30">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <span class="font-black text-pink-400 text-lg">N</span>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">المستوى 4</span>
+                    </div>
+                    <div class="flex items-center justify-between w-full gap-2">
+                        <button onclick="updateElectron('N', -1)" class="btn-bounce w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-bold text-lg flex items-center justify-center transition">-</button>
+                        <span id="count-N" class="font-black text-xl text-white">0</span>
+                        <button onclick="updateElectron('N', 1)" class="btn-bounce w-9 h-9 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار الإجراءات (تحقق - مسح) -->
+            <div class="flex gap-3">
+                <button onclick="checkAnswer()" id="checkBtn" class="btn-bounce flex-1 py-3 px-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base shadow-lg shadow-emerald-900/50 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    تحقق من الإجابة
+                </button>
+                <button onclick="resetCurrent()" class="btn-bounce py-3 px-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-sm flex items-center justify-center gap-1.5 transition" title="إعادة تعيين">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    مسح
+                </button>
+            </div>
+
+            <!-- مربع الرسائل التفاعلية -->
+            <div id="feedbackBox" class="hidden rounded-2xl p-3 text-sm font-bold text-center transition-all"></div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="w-full max-w-4xl text-center text-xs text-slate-500 mt-2">
+        ملاحظة منهج أولى إعدادي: مستوى الطاقة الأخير لا يتحمل أكثر من 8 إلكترونات مهما كان رقم المستوى.
+    </footer>
+
+    <!-- شاشة النهاية (Modal) -->
+    <div id="endModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl border border-emerald-500/40">
+            <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-4 shadow-lg">
+                <i data-lucide="award" class="w-10 h-10 text-white"></i>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2">أحسنت يا بطل العلوم! 🎉</h2>
+            <p class="text-slate-300 text-sm mb-4">لقد أتممت تحدي التوزيع الإلكتروني بنجاح.</p>
+            <div class="bg-slate-900/80 rounded-2xl p-4 mb-6 border border-slate-700">
+                <p class="text-xs text-slate-400">مجموع نقاطك النهائي</p>
+                <p class="text-4xl font-black text-amber-400 mt-1"><span id="finalScore">0</span> / 100</p>
+            </div>
+            <button onclick="restartGame()" class="btn-bounce w-full py-3 rounded-2xl bg-gradient-to-l from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-base shadow-lg">
+                العب مرة أخرى 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // تفعيل أيقونات Lucide
+        lucide.createIcons();
+
+        // قاعدة بيانات العناصر (منهج الصف الأول الإعدادي)
+        const elementsList = [
+            { name: "الأكسجين", symbol: "O", number: 8, config: [2, 6, 0, 0], tip: "لا فلز: يميل لاكتساب إلكترونين ليكتمل مستواه الأخير." },
+            { name: "الصوديوم", symbol: "Na", number: 11, config: [2, 8, 1, 0], tip: "فلز نشط جداً: ينتهي مستواه الأخير بإلكترون واحد." },
+            { name: "النيتروجين", symbol: "N", number: 7, config: [2, 5, 0, 0], tip: "لا فلز: عدد الإلكترونات في L هو 5." },
+            { name: "المغنيسيوم", symbol: "Mg", number: 12, config: [2, 8, 2, 0], tip: "فلز ثنائي التكافؤ: يسهل فقده لإلكترونين." },
+            { name: "الكلور", symbol: "Cl", number: 17, config: [2, 8, 7, 0], tip: "لا فلز: يحتاج إلكتروناً واحداً فقط ليكتمل." },
+            { name: "النيون", symbol: "Ne", number: 10, config: [2, 8, 0, 0], tip: "غاز خامل: مستواه الأخير مكتمل تماماً بـ 8 إلكترونات." },
+            { name: "الألومنيوم", symbol: "Al", number: 13, config: [2, 8, 3, 0], tip: "فلز: يحتوي مستواه M على 3 إلكترونات." },
+            { name: "البوتاسيوم", symbol: "K", number: 19, config: [2, 8, 8, 1], tip: "تذكر! المستوى M يأخذ 8 إلكترونات فقط ثم ينتقل الإلكترون الأخير إلى N." },
+            { name: "الأرجون", symbol: "Ar", number: 18, config: [2, 8, 8, 0], tip: "غاز خامل: يكتمل مستواه الثالث M بـ 8 إلكترونات." },
+            { name: "الكالسيوم", symbol: "Ca", number: 20, config: [2, 8, 8, 2], tip: "تحدي الأبطال! يبدأ المستوى الرابع N بإلكترونين." }
+        ];
+
+        // متغيرات حالة اللعبة
+        let currentIndex = 0;
+        let score = 0;
+        let userConfig = { K: 0, L: 0, M: 0, N: 0 };
+        const maxVisual = { K: 2, L: 8, M: 18, N: 32 }; // الحد الأقصى المسموح بوضعه بالخطأ لتشجيع التفكير
+
+        // عناصر واجهة المستخدم
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const totalLevels = document.getElementById('totalLevels');
+        const elementName = document.getElementById('elementName');
+        const elementSymbol = document.getElementById('elementSymbol');
+        const elementNumber = document.getElementById('elementNumber');
+        const nucleusSymbol = document.getElementById('nucleusSymbol');
+        const nucleusProtons = document.getElementById('nucleusProtons');
+        const atomicNumberBadge = document.getElementById('atomicNumberBadge');
+        const remainingBadge = document.getElementById('remainingBadge');
+        const currentConfigText = document.getElementById('currentConfigText');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const hintText = document.getElementById('hintText');
+        const endModal = document.getElementById('endModal');
+        const finalScore = document.getElementById('finalScore');
+
+        totalLevels.textContent = elementsList.length;
+
+        // دالة تحميل السؤال الحالي
+        function loadLevel() {
+            const el = elementsList[currentIndex];
+            elementName.textContent = el.name;
+            elementSymbol.textContent = el.symbol;
+            elementNumber.textContent = el.number;
+            nucleusSymbol.textContent = el.symbol;
+            nucleusProtons.textContent = `+${el.number}`;
+            atomicNumberBadge.textContent = el.number;
+            levelDisplay.textContent = currentIndex + 1;
+            hintText.textContent = "تذكر القاعدة: املأ المستوى الأقرب للنواة أولاً (K ثم L ثم M ثم N).";
+            feedbackBox.classList.add('hidden');
+            resetCurrent();
+        }
+
+        // دالة تحديث عدد الإلكترونات في مستوى معين
+        function updateElectron(shell, delta) {
+            const el = elementsList[currentIndex];
+            const currentTotal = userConfig.K + userConfig.L + userConfig.M + userConfig.N;
+
+            if (delta > 0) {
+                if (currentTotal >= el.number) {
+                    showFeedback("لقد قمت بتوزيع جميع الإلكترونات المتاحة بالفعل!", "warning");
+                    return;
+                }
+                if (userConfig[shell] >= maxVisual[shell]) return;
+                userConfig[shell]++;
+            } else {
+                if (userConfig[shell] <= 0) return;
+                userConfig[shell]--;
+            }
+
+            feedbackBox.classList.add('hidden');
+            renderAtom();
+        }
+
+        // دالة إعادة تعيين التوزيع الحالي
+        function resetCurrent() {
+            userConfig = { K: 0, L: 0, M: 0, N: 0 };
+            renderAtom();
+        }
+
+        // دالة رسم الإلكترونات داخل المدارات
+        function renderAtom() {
+            const el = elementsList[currentIndex];
+            const shells = ['K', 'L', 'M', 'N'];
+            const totalPlaced = userConfig.K + userConfig.L + userConfig.M + userConfig.N;
+
+            remainingBadge.textContent = el.number - totalPlaced;
+            currentConfigText.textContent = `${userConfig.K}, ${userConfig.L}, ${userConfig.M}, ${userConfig.N}`;
+
+            shells.forEach(shell => {
+                document.getElementById(`count-${shell}`).textContent = userConfig[shell];
+                const ring = document.getElementById(`ring-${shell}`);
+                ring.innerHTML = ''; // مسح الإلكترونات القديمة
+
+                const count = userConfig[shell];
+                if (count > 0) {
+                    ring.classList.add('active-shell');
+                    const radius = ring.offsetWidth / 2;
+                    for (let i = 0; i < count; i++) {
+                        const angle = (2 * Math.PI * i) / count;
+                        const x = radius * Math.cos(angle);
+                        const y = radius * Math.sin(angle);
+
+                        const dot = document.createElement('div');
+                        dot.className = 'electron-dot';
+                        dot.style.left = `calc(50% + ${x}px - 7px)`;
+                        dot.style.top = `calc(50% + ${y}px - 7px)`;
+                        ring.appendChild(dot);
+                    }
+                } else {
+                    ring.classList.remove('active-shell');
+                }
+            });
+        }
+
+        // دالة عرض الرسائل
+        function showFeedback(message, type) {
+            feedbackBox.textContent = message;
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-300', 'border-emerald-500/40',
+                                         'bg-rose-950/80', 'text-rose-300', 'border-rose-500/40',
+                                         'bg-amber-950/80', 'text-amber-300', 'border-amber-500/40', 'border');
+
+            if (type === 'success') {
+                feedbackBox.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border', 'border-emerald-500/40');
+            } else if (type === 'error') {
+                feedbackBox.classList.add('bg-rose-950/80', 'text-rose-300', 'border', 'border-rose-500/40');
+            } else {
+                feedbackBox.classList.add('bg-amber-950/80', 'text-amber-300', 'border', 'border-amber-500/40');
+            }
+        }
+
+        // دالة التحقق من الإجابة
+        function checkAnswer() {
+            const el = elementsList[currentIndex];
+            const totalPlaced = userConfig.K + userConfig.L + userConfig.M + userConfig.N;
+
+            if (totalPlaced < el.number) {
+                showFeedback(`ما زال هناك ${el.number - totalPlaced} إلكترون لم تقم بتوزيعه بعد!`, 'warning');
+                return;
+            }
+
+            const isCorrect =
+                userConfig.K === el.config[0] &&
+                userConfig.L === el.config[1] &&
+                userConfig.M === el.config[2] &&
+                userConfig.N === el.config[3];
+
+            const container = document.getElementById('atomContainer');
+
+            if (isCorrect) {
+                score += 10;
+                scoreDisplay.textContent = score;
+                hintText.textContent = `معلومة إضافية: ${el.tip}`;
+                showFeedback("إجابة ممتازة وصحيحة! أحسنت يا بطل 🌟", "success");
+                container.classList.add('pop');
+                setTimeout(() => container.classList.remove('pop'), 400);
+
+                // الانتقال للسؤال التالي بعد ثانيتين
+                setTimeout(() => {
+                    if (currentIndex < elementsList.length - 1) {
+                        currentIndex++;
+                        loadLevel();
+                    } else {
+                        finalScore.textContent = score;
+                        endModal.classList.remove('hidden');
+                    }
+                }, 1800);
+            } else {
+                // تقديم تلميح ذكي حسب الخطأ
+                let errMsg = "التوزيع غير صحيح، حاول مرة أخرى!";
+                if (userConfig.K !== el.config[0]) {
+                    errMsg = "تأكد من المستوى الأول (K) فهو يتسع لـ 2 إلكترون فقط.";
+                } else if (userConfig.L !== el.config[1]) {
+                    errMsg = "راجع المستوى الثاني (L)، الحد الأقصى له 8 إلكترونات.";
+                } else if (userConfig.M !== el.config[2] && el.number > 18) {
+                    errMsg = "تذكر! المستوى الثالث (M) يأخذ 8 إلكترونات فقط هنا ثم ينتقل الباقي إلى N.";
+                }
+                showFeedback(errMsg, "error");
+                container.classList.add('shake');
+                setTimeout(() => container.classList.remove('shake'), 400);
+            }
+        }
+
+        // إعادة تشغيل اللعبة بالكامل
+        function restartGame() {
+            currentIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = score;
+            endModal.classList.add('hidden');
+            loadLevel();
+        }
+
+        // تحديث الرسم عند تغيير حجم الشاشة (للهواتف)
+        window.addEventListener('resize', renderAtom);
+
+        // بدء اللعبة عند التحميل
+        window.onload = function() {
+            loadLevel();
+        };
+    </script>
+</body>
+</html>
